@@ -20,6 +20,7 @@ dialog{border:none;padding:26px;border-radius:21px;color:inherit;background:#fff
 <p class="foot">本机草稿仅此浏览器可见。公开投稿仅包含确认后的房型参数，其他人可以查看并导入。</p></section>
 <section hidden id="editor"><div class="row spread"><h1>校正房型</h1><button id="cancel" class="ghost">取消</button></div>
 <div id="insight" class="hint" style="margin:13px 0"></div>
+<button id="swap" class="line" style="width:100%">左右互换床位与独卫</button>
 <div class="section">
 <label>房型名称<input id="name" maxlength="24" placeholder="如 四人间 A 型"></label>
 <label>学校与楼栋（选填）<input id="campus" maxlength="24" placeholder="请勿填写姓名、门牌或联系方式"></label>
@@ -429,7 +430,16 @@ function estimate(frames){
  let duos=main.filter(f=>f.seg.beds.some(b=>b.x<.36)&&f.seg.beds.some(b=>b.x>.64))
  let stacked=main.some(f=>f.seg.beds.some((a,i)=>f.seg.beds.slice(i+1).some(b=>abs(a.x-b.x)<.19&&abs(a.y-b.y)>.185)))
  let balanced=duos.length>0||oriented.some(f=>f.seg.left[7]>.026&&f.seg.right[7]>.026&&f.seg.counts[3]>.09&&f.seg.beds.length>1)
- let ref=F.slice(0,max(1,Math.ceil(F.length*.35))),evidence=ref.reduce((s,f)=>s+(f.wood[1]-f.wood[0])+.8*(f.sides[1]-f.sides[0]),0)
+ // Anchor left/right to the entrance. A return pan reverses the image axes.
+ let ref=F.slice(0,max(1,Math.ceil(F.length*.35)))
+ let evidence=ref.reduce((s,f,i)=>{
+ let raw=(f.wood[1]-f.wood[0])+.8*(f.sides[1]-f.sides[0])
+ if(f.seg){
+ let delta=k=>f.seg.right[k]-f.seg.left[k]
+ raw+=5200*(delta(7)+delta(10)+delta(35)-.55*(delta(15)+delta(33)+delta(19)))
+ }
+ return s+raw/((i+1)**2)
+ },0)
  let side=balanced?2:strongBed&&abs(left-right)>.012?+(right>left):+(evidence>=0)
  if(!ai&&ref.filter(f=>f.wood[0]>760&&f.wood[1]>760&&min(...f.sides)>170).length>ref.length*.47)side=2
  let fixture=peak([47,65,37])>.016,desk=peak([15,33,19],main)>.013,ward=peak([10,35,24],main)>.021
@@ -441,6 +451,8 @@ function estimate(frames){
  let count=cl(max(...main.map(f=>f.seg.beds.length),perRow*(side===2?2:1)*(stacked?2:1)),1,8)
  let pure=ai&&!strongBed&&!desk&&!ward&&peak([3])>.25&&peak([0])>.22
  let n=pure?0:count,bed=stacked?2:side===2&&desk?1:ward?0:strongBed?3:0
+ let spansFloor=F.map(f=>f.aisle).filter(n=>n>.52&&n<3).sort((a,b)=>a-b)
+ if(spansFloor.length>=3)aisle=median([aisle||1.4,median(spansFloor),spansFloor[Math.floor(.75*spansFloor.length)]])
  let w=cl((aisle||1.4)+(side===2?2.03:1.77),2.85,5.95)
  let bath=fixture?peak([47,65,37],sem,'left')>=peak([47,65,37],sem,'right')?1:2:0
  if(fixture&&side!==2)bath=side===1?1:2
@@ -448,7 +460,8 @@ function estimate(frames){
  let cfg=clean({name:n?n+' 人间 · 估算稿':'空房 · 估算稿',campus:'',w:round(w),d:round(d),h:2.8,n,side,bed,bath,desk:+(ai?desk:!pure),ward:+(ai?ward:!pure),window:windowed?1:0,win:Math.round(median(win)||72),heat:0,ac:0})
  let seen=[strongBed?'床铺':'',desk?'书桌或座椅':'',ward?'柜架':'',fixture?'卫浴设施':'',windowed?'窗区':''].filter(Boolean)
  let hint=ai?'本地分割 '+sem.length+' 个视角'+(seen.length?'，发现'+seen.join('、'):'，未找到可靠的设施特征')+'。':'基础几何分析，未运行语义识别。设施使用可调整的默认值。'
- hint+=' '+(aisle?'通过可见地面估算通道。':'未获取稳定地面边界。')+'请核对床数、门窗、独卫及净尺寸。'
+ if(n)hint+=(strongBed?'床位数按可见床架和空间推算。':'未识别到明确床架，床位按空间预填。')
+ hint+=(aisle?'依据地面估算通道。':'未获取稳定地面边界。')+'请核对方向、门窗、卫浴和尺寸。'
  return {cfg,hint,ai}
 }
 function eventOf(el,name,time=10000){
@@ -647,7 +660,7 @@ function review(publicPost=false){
  modal('提交到公共房型库',data,[['取消',closeD,'line'],['打开投稿表单',()=>{window.open(link,'_blank','noopener,noreferrer');closeD()}]])
  }else{
  let input=el('input');input.value=url;input.readOnly=true;input.style.marginTop='15px';input.onfocus=()=>input.select();data.push(input)
- modal('分享空房模型',data,[['导出参数',download,'line'],['复制链接',async()=>{try{await navigator.clipboard.writeText(url);closeD();toast('房型链接已复制')}catch{input.focus();input.select()}}]])
+ modal('分享空房模型',data,[['导出参数',download,'line'],['复制链接',async()=>{input.focus();input.select();try{await navigator.clipboard.writeText(url);toast('房型链接已复制')}catch{toast('已选中链接，请手动复制')}}]])
  }
 }
 $('share').onclick=()=>review();$('post').onclick=()=>review(true)
@@ -692,6 +705,7 @@ function sync(){
 }
 for(let k of ids){let e=$(k);if(e.type==='number'){e.min=fields[k][0];e.max=fields[k][1];e.onchange=()=>{sync();e.value=draft[k]}}e.oninput=sync}
 $('edit').onclick=()=>edit(draft,'手动调整','左、右以站在入口面朝窗户为准。',true)
+$('swap').onclick=()=>{let s=$('side'),b=$('bath');if(s.selectedIndex<2)s.selectedIndex=1-s.selectedIndex;if(b.selectedIndex)b.selectedIndex=3-b.selectedIndex;sync();view(2)}
 $('cancel').onclick=()=>select(old.r,old.id)
 $('save').onclick=()=>{
  sync();if(editId===-1&&mine.length>=400)return toast('请先导出或清理旧房型')
