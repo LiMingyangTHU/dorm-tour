@@ -9,14 +9,14 @@ dialog{border:none;padding:26px;border-radius:21px;color:inherit;background:#fff
 @media(max-width:840px){header{height:59px;padding:0 13px}.mark{width:30px;height:30px}#brand{font-size:18px;gap:7px}.topend{gap:5px}.topend button{font-size:14px;padding:8px 11px}.hideSmall{display:none}main{min-height:0;height:auto;flex-direction:column-reverse}#view{width:100%;height:clamp(360px,52dvh,580px);flex:none}aside{width:100%;overflow:visible;padding:19px 17px;border:0}.full #view{height:100dvh}.full #details{top:12px;left:10px}#list{grid-template-columns:repeat(auto-fit,minmax(272px,1fr))}.card .plan{height:70px}.switch{margin:12px 0}#details{max-width:calc(100% - 185px);top:12px;left:10px;padding:8px 11px}#details h2,.walk #details h2{font-size:15px}#modes{top:12px;right:10px}#modes button{padding:7px 9px;font-size:13px}.full #details{max-width:calc(100% - 175px)}#meta{font-size:11px}#rail{right:10px;top:70px;gap:5px}#rail button{width:36px;height:36px}#openView{font-size:14px;min-height:39px;padding:7px 15px}#bottom{bottom:11px;left:10px;right:10px}.full #points{margin:auto}.walk:not(.full) #details{max-width:46%}#mini{width:68px;height:88px;bottom:68px;right:10px}#stick{width:87px;height:87px;bottom:70px;left:12px}#elev{bottom:165px;left:14px}body:not(.full) #tip,body:not(.full).walking #meta,.full #meta{display:none}#savebar{bottom:0}#points button{font-size:13px;padding:7px 8px}body:not(.full) #points{display:none}dialog{padding:19px}h1{font-size:22px}.full #back{padding:4px}.full #details{gap:5px}.full #details h2{max-width:122px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.full.orb #tip{display:none}}
 @media(max-height:540px){#meta,#mini,#tip{display:none!important}#stick{bottom:52px}#elev{bottom:152px}#rail button{width:34px;height:34px}#details h2{font-size:15px}}
 </style></head><body>
-<header><button id="brand"><svg class="mark" viewBox="0 0 36 36" style="stroke:none"><path fill="#086955" d="M2 9L18 1l16 8v18l-16 8L2 27Z"/><path fill="#aae0c6" d="M6 11l12-6 12 6-12 6Z"/><path fill="#fff" d="M6 14l10 5v10L6 24Z"/><path fill="#efb969" d="M20 19l10-5v4l-6 3v6l-4 2Z"/></svg>宿舍图鉴</button><div class="topend"><button id="privacy" data-ic="lock"><span class="hideSmall">本机处理</span></button><button id="new" class="primary" data-ic="plus">采集房型</button></div></header>
+<header><button id="brand"><svg class="mark" viewBox="0 0 36 36" style="stroke:none"><path fill="#086955" d="M2 9L18 1l16 8v18l-16 8L2 27Z"/><path fill="#aae0c6" d="M6 11l12-6 12 6-12 6Z"/><path fill="#fff" d="M6 14l10 5v10L6 24Z"/><path fill="#efb969" d="M20 19l10-5v4l-6 3v6l-4 2Z"/></svg>宿舍图鉴</button><div class="topend"><button id="privacy" data-ic="lock"><span class="hideSmall">本机处理</span></button><button id="new" class="primary" data-ic="plus">实拍重建</button></div></header>
 <main><aside>
 <section id="library"><div class="row spread"><h1>房型库</h1><button id="import" class="ghost" data-ic="in">导入</button><input type="file" hidden id="importfile" accept=".json" multiple></div>
 <nav id="tabs" class="switch"><button class="sel">全部</button><button>我的</button><button>公共</button></nav>
 <div class="search"><span data-ic="search"></span><input type="search" id="filter" placeholder="搜索学校、楼栋或房型" aria-label="搜索房型"></div><div id="counts" class="caption"></div>
 <div id="list"></div><div class="row wrap" id="extra"><button id="edit" class="line grow" data-ic="edit">调整房型</button><button id="fileOut" class="line ico" title="导出房型文件" data-ic="out"></button><button id="del" class="line danger ico" hidden title="从本机删除" data-ic="del"></button></div>
 <a class="action line" id="original" href="./" target="_blank" rel="noopener">打开原始双人间漫游</a>
-<div id="publicHint" class="minor"></div><button id="post" data-ic="globe" class="ghost">提交到公共房型库</button>
+<button class="line" id="legacy">旧版参数草稿（仅估算）</button><div id="publicHint" class="minor"></div><button id="post" data-ic="globe" class="ghost">提交到公共房型库</button>
 <p class="foot">本机草稿仅此浏览器可见。公开投稿仅包含确认后的房型参数，其他人可以查看并导入。</p></section>
 <section hidden id="editor"><div class="row spread"><h1>校正房型</h1><button id="cancel" class="ghost">取消</button></div>
 <div id="insight" class="hint" style="margin:13px 0"></div>
@@ -47,7 +47,7 @@ dialog{border:none;padding:26px;border-radius:21px;color:inherit;background:#fff
 <div class="over" id="bottom"><div id="tip" data-ic="drag">拖动旋转 · 滚轮缩放</div><div id="points" class="block" hidden><button>入口</button><button>床边</button><button>窗边</button><button id="wc">卫浴</button><button>回望</button></div><button class="primary" data-ic="walk" id="openView">进入漫游</button></div>
 <button id="reveal" data-ic="eye" class="over block ico" title="显示界面"></button><div id="problem" class="block">正在准备三维部件…</div>
 </section></main>
-<dialog id="capture"><div class="row spread"><h2>采集新房型</h2><button class="ico" data-ic="close" data-close title="关闭"></button></div>
+<dialog id="capture"><div class="row spread"><h2>旧版参数草稿（仅估算）</h2><button class="ico" data-ic="close" data-close title="关闭"></button></div>
 <div id="choose"><p>从入口开始，缓慢走向窗户，再回拍床架、书桌和卫浴。照片按行走顺序选择，尽量让相邻画面有重叠。</p>
 <label id="drop" data-ic="in" tabindex="0"><b>选择视频或多张室内照片</b><small>MP4、WebM、JPG、PNG、WebP</small><input type="file" hidden id="files" multiple accept="video/*,image/jpeg,image/png,image/webp"></label>
 <div class="hint">素材在本机解码。只生成标准设施和估算尺寸，原片、人像、声音和生活用品不会用作模型贴图。</div>
@@ -535,7 +535,7 @@ async function readInputs(list,ai){
 const icons={
 lock:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6',search:'M17 10a7 7 0 1 1 0-.01M15 15l6 6',plus:'M12 4v16M4 12h16',in:'M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5',out:'M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5',share:'M16 5a3 3 0 1 0 .01-.01 M7 12a3 3 0 1 0 .01-.01 M16 19a3 3 0 1 0 .01-.01 M7 11 15 6 M7 13l8 5',edit:'M4 16 17 3l4 4-13 13-5 1z M14 6l4 4',back:'M14 5l-7 7 7 7',close:'M5 5l14 14M5 19 19 5',del:'M4 6h16M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',help:'M21 12a9 9 0 1 1 0-.1 M9.5 9a2.6 2.6 0 1 1 4.2 2.1Q12 12 12 14 M12 17h.01',reset:'M4 11A8 8 0 1 1 6 18 M4 5V11H10',eye:'M2 12Q12-3 22 12 12 27 2 12Z M15 12a3 3 0 1 1 0-.1',walk:'M14 4a1.7 1.7 0 1 1 0-.1 M5 12 7 9 12 7 15 11 19 12 M12 8 10 14 15 17 16 22 M10 14 8 19 5 21',drag:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',globe:'M22 12a10 10 0 1 0 0 .01 M2 12h20M12 2Q3 12 12 22Q21 12 12 2'}
 for(let e of all('[data-ic]')){e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[e.dataset.ic]+'"/></svg>');if(e.title)e.setAttribute('aria-label',e.title)}
-let current='s0',tab=0,mine=[],community=[],shared=null,loaded=false,pending=false,full=false,timer,stored=true,editing=false
+let scans=[];let current='s0',tab=0,mine=[],community=[],shared=null,loaded=false,pending=false,full=false,timer,stored=true,editing=false
 const root='https://limingyangthu.github.io/dorm-tour/studio.html',key='dorm:library:1'
 function el(tag,txt,cls){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function toast(s){clearTimeout(timer);$('msg').hidden=false;$('msg').textContent=s;timer=setTimeout(()=>$('msg').hidden=true,3000)}
@@ -602,7 +602,10 @@ function library(){
  let info=el('div');info.append(el('div',kind+(r.campus&&r.campus!=='示例房型'?'  /  '+r.campus:''),'minor'),el('b',r.name),el('small',r.n+' 床　'+r.w+' × '+r.d+' m　'+(r.bath?'独卫':'无独卫')))
  b.append(pic,info);b.onclick=()=>select(r,id);$('list').append(b)
  }
- if(!matches.length)$('list').append(el('p',pending?'正在获取公共房型…':q?'没有符合条件的房型。':tab===2?'暂无可显示的公共投稿。':'还没有本机房型。点击“采集房型”开始。','empty'))
+ let links=tab===1?[]:scans.filter(a=>a.title.toLowerCase().includes(q))
+ for(let item of links){let b=el('a','','card action');b.href=item.url;b.rel='noopener';b.target='_blank';let info=el('div');info.append(el('div','公共投稿 / 多视角','minor'),el('b',item.title),el('small','打开实拍重建 ↗'));b.append(info);$('list').prepend(b)}
+ if(links.length)$('counts').textContent=(matches.length+links.length)+' 个房型'
+ if(!matches.length&&!links.length)$('list').append(el('p',pending?'正在获取公共房型…':q?'没有符合条件的房型。':tab===2?'暂无可显示的公共投稿。':'还没有本机房型。点击“实拍重建”开始。','empty'))
  all('#tabs button').forEach((b,i)=>b.classList.toggle('sel',i===tab))
  $('del').hidden=!current.startsWith('m');$('edit').textContent=current.startsWith('m')?'编辑房型':'复制并调整'
  $('original').hidden=current!=='s0';$('publicHint').hidden=tab!==2
@@ -612,19 +615,24 @@ async function loadPublic(){
  pending=true;library()
  try{
  const endpoint='https://api.github.com/repos/LiMingyangTHU/dorm-tour/issues?state=open&per_page=100&page='
- let keep=[],known=new Set
+ let keep=[],published=[],known=new Set
  for(let i=1;i<6;i++){
  let resp=await fetch(endpoint+i,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(13000)})
  if(!resp.ok)throw Error()
  let items=await resp.json()
  for(let issue of items){
- if(issue.pull_request||!issue.title.startsWith('[房型]'))continue
+ if(issue.pull_request)continue
+ if(issue.title.startsWith('[实拍重建]')){
+ let m=String(issue.body).match(/https:\/\/limingyangthu\.github\.io\/dorm-tour\/scan\.html#scan=[A-Za-z0-9_-]{15,32000}(?=\s|$)/)
+ if(m&&!known.has(m[0])){known.add(m[0]);published.push({title:cleanText(issue.title.slice(6)),url:m[0]})}
+ continue}
+ if(!issue.title.startsWith('[房型]'))continue
  let m=String(issue.body).match(/DORM1:([A-Za-z0-9_\-]{10,1150})(?:\s|$)/);if(!m)continue
  try{let r=unpack(m[1]);if(!known.has(pack(r))){known.add(pack(r));keep.push(r)}}catch{}
  }
  if(items.length<100)break
  }
- community=keep;loaded=true;$('publicHint').textContent='展示最近 500 条开放议题中的有效投稿，数据由用户填写，未经实测。'
+ scans=published;community=keep;loaded=true;$('publicHint').textContent='展示最近 500 条开放议题中的有效投稿，数据由用户填写，未经实测。'
  }catch{$('publicHint').textContent='公共库暂时无法连接。可重新切换“公共”重试，或直接使用房型分享链接。'}
  pending=false;library()
 }
@@ -714,7 +722,8 @@ $('save').onclick=()=>{
 }
 function progress(text,n){$('choose').hidden=true;$('busy').hidden=false;$('process').textContent=text;$('bar').style.width=n+'%'}
 function statusError(text){$('process').textContent=text;$('bar').style.width='0%';$('stop').textContent='关闭'}
-$('new').onclick=()=>{if(editing)return toast('请先保存或取消当前房型');$('choose').hidden=false;$('busy').hidden=true;$('stop').textContent='取消分析';$('capture').showModal()}
+$('new').onclick=()=>{if(editing)return toast('请先保存或取消当前房型');location.href='./scan.html'}
+$('legacy').onclick=()=>{if(editing)return toast('请先保存或取消当前房型');$('choose').hidden=false;$('busy').hidden=true;$('stop').textContent='取消分析';$('capture').showModal()}
 $('files').onchange=e=>{let list=[...e.target.files];e.target.value='';if(list.length)readInputs(list,$('useAI').checked)}
 $('drop').onkeydown=e=>{if(e.key==='Enter')$('files').click()}
 $('drop').ondragover=e=>e.preventDefault()
