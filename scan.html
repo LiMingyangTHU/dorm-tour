@@ -626,5 +626,9 @@ $('import').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;if
 if(location.hash.startsWith('#scan='))decode(location.hash.slice(6)).then(openModel).catch(()=>problem('分享链接不完整，建议使用导出的 JSON 文件。'))
 
 
+// A second model URL may change only the fragment in the same tab.
+window.addEventListener('hashchange',()=>{
+ if(location.hash.startsWith('#scan=')||publicView)location.reload()
+})
 </script></body></html>
 
